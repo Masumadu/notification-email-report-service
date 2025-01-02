@@ -19,7 +19,7 @@ from app.schema.v1 import (
 )
 
 delivery_report_router = APIRouter()
-delivery_report_base_url = "/email/api/v1/report"
+delivery_report_base_url = "/email/report/api/v1"
 
 obj_graph = pinject.new_object_graph(
     modules=None,

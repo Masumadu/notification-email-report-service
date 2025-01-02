@@ -76,3 +76,4 @@ class BaseTestCase(MockSideEffects):
             return_value=self.mock_decode_token(str(self.delivery_model.user_id)),
         )
         mocker.patch("app.core.log.MailHandler.send_mail")
+        mocker.patch("app.controllers.v1.delivery_report_controller.publish_to_kafka")
