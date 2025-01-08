@@ -25,9 +25,7 @@ class DeliveryReportController:
         self.email_report_repository = email_report_repository
         self.callback_history_repository = callback_history_repository
 
-    def get_all_report(
-        self, auth_user: dict, page_params: Params, query_params: dict
-    ) -> paginate:
+    def get_all_report(self, page_params: Params, query_params: dict) -> paginate:
         return self.delivery_report_repository.advance_query(
             keyword=query_params.get("keyword"),
             date_filter={
@@ -40,13 +38,12 @@ class DeliveryReportController:
                 "order": query_params.get("sort_order"),
                 "column": query_params.get("sort_by"),
             },
-            filter_params=remove_none_fields({"user_id": auth_user.get("id")}),
             paginate_data=True,
             page_params=page_params,
         )
 
     def get_email_report(
-        self, auth_user: dict, email_id: str, page_params: Params, query_params: dict
+        self, email_id: str, page_params: Params, query_params: dict
     ) -> paginate:
         return self.email_report_repository.advance_query(
             keyword=query_params.get("keyword"),
@@ -60,16 +57,13 @@ class DeliveryReportController:
                 "order": query_params.get("sort_order"),
                 "column": query_params.get("sort_by"),
             },
-            filter_params=remove_none_fields(
-                {"user_id": auth_user.get("id"), "email_id": email_id}
-            ),
+            filter_params=remove_none_fields({"email_id": email_id}),
             paginate_data=True,
             page_params=page_params,
         )
 
     def get_recipient_report(
         self,
-        auth_user: dict,
         email_id: str,
         recipient: str,
         page_params: Params,
@@ -89,7 +83,6 @@ class DeliveryReportController:
             },
             filter_params=remove_none_fields(
                 {
-                    "user_id": auth_user.get("id"),
                     "email_id": email_id,
                     "recipient": recipient,
                 }

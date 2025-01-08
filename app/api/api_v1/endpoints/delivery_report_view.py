@@ -1,7 +1,7 @@
 import uuid
 
 import pinject
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from fastapi_pagination import Page, Params
 from quantum_notify_auth import AuthorizeRequest
 
@@ -39,12 +39,10 @@ report_controller: DeliveryReportController = obj_graph.provide(DeliveryReportCo
     dependencies=[Depends(AuthorizeRequest())],
 )
 def get_all_report(
-    request: Request,
     query_params: QuerySchema = Depends(),  # noqa
     pagination: Params = Depends(),  # noqa
 ):
     return report_controller.get_all_report(
-        auth_user=request.state.auth_user,
         page_params=pagination,
         query_params=query_params.model_dump(),
     )
@@ -57,13 +55,11 @@ def get_all_report(
 )
 def get_email_report(
     email_id: uuid.UUID,
-    request: Request,
     query_params: QuerySchema = Depends(),  # noqa
     pagination: Params = Depends(),  # noqa
 ):
     return report_controller.get_email_report(
         email_id=str(email_id),
-        auth_user=request.state.auth_user,
         page_params=pagination,
         query_params=query_params.model_dump(),
     )
@@ -77,14 +73,12 @@ def get_email_report(
 def get_recipient_report(
     email_id: uuid.UUID,
     mail_address: str,
-    request: Request,
     query_params: QuerySchema = Depends(),  # noqa
     pagination: Params = Depends(),  # noqa
 ):
     return report_controller.get_recipient_report(
         email_id=str(email_id),
         recipient=mail_address,
-        auth_user=request.state.auth_user,
         page_params=pagination,
         query_params=query_params.model_dump(),
     )
