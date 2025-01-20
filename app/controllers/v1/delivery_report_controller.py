@@ -5,7 +5,7 @@ from fastapi_pagination import Params, paginate
 from app.constants import EMAIL_DISPATCH_FEEDBACK, EmailStatusEnum, FeedbackStatusEnum
 from app.core.exceptions import AppException
 from app.models import DeliveryReportModel
-from app.producer import publish_to_kafka
+from app.producer import KafkaPublisher
 from app.repositories import (
     CallbackHistoryRepository,
     DeliveryReportRepository,
@@ -204,13 +204,19 @@ class DeliveryReportController:
         feedback: List[RecipientFeedback],
         webhook_url: str,
     ):
+        from app.tasks import retry_task
+
         if webhook_url:
-            publish_to_kafka(
-                EMAIL_DISPATCH_FEEDBACK,
-                FeedbackValidator(
+            message = {
+                "data": FeedbackValidator(
                     user_id=user_id,
                     email_id=email_id,
                     webhook_url=webhook_url,
                     feedback=feedback,
                 ),
-            )
+                "metadata": {"topic": EMAIL_DISPATCH_FEEDBACK},
+            }
+            try:
+                KafkaPublisher.publish_to_kafka(EMAIL_DISPATCH_FEEDBACK, message)
+            except AppException.BadRequestException:
+                retry_task(data=message)

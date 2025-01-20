@@ -6,13 +6,13 @@ PRODUCTION_ENVIRONMENT = "production"
 UAT_ENVIRONMENT = "uat"
 DEVELOPMENT_ENVIRONMENT = "development"
 
+EMAIL_DISPATCH_FEEDBACK = "EMAIL_DISPATCH_FEEDBACK"
+KAFKA_RECOVERY_QUEUE = "kafka_recovery"
+
 
 class SortOrderEnum(enum.Enum):
     asc = "asc"
     desc = "desc"
-
-
-EMAIL_DISPATCH_FEEDBACK = "EMAIL_DISPATCH_FEEDBACK"
 
 
 class FeedbackStatusEnum(enum.Enum):

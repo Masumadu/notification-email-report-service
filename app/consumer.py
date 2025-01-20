@@ -45,7 +45,8 @@ if __name__ == "__main__":
         )
 
         for msg in consumer:
-            data = json.loads(msg.value)
+            message = json.loads(msg.value)
+            data, metadata = message.get("data"), message.get("metadata")
             loguru_logger.info(
                 f"EmailReport[{settings.app_name}({settings.app_env}) | received]"
             )
