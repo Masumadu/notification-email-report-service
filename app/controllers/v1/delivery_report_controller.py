@@ -1,5 +1,6 @@
 from typing import List
 
+from fastapi.logger import logger
 from fastapi_pagination import Params, paginate
 
 from app.constants import EMAIL_DISPATCH_FEEDBACK, EmailStatusEnum, FeedbackStatusEnum
@@ -220,3 +221,4 @@ class DeliveryReportController:
                 KafkaPublisher.publish_to_kafka(EMAIL_DISPATCH_FEEDBACK, message)
             except AppException.BadRequestException:
                 retry_task(data=message)
+                logger.error(f"FeedbackPublishError{email_id, feedback}")
