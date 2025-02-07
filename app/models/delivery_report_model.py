@@ -1,9 +1,9 @@
 import uuid
 
 import sqlalchemy as sa
+from quantum_notify_auth.constants import EmailDispatchStatusEnum
 from sqlalchemy.dialects.postgresql import JSONB
 
-from app.constants import EmailStatusEnum
 from app.core.database import Base, get_db_session
 
 from .base_model import BaseModel
@@ -33,7 +33,7 @@ class DeliveryReportModel(Base, BaseModel):
                 .filter(
                     sa.and_(
                         cls.email_id == email_id,
-                        cls.status == EmailStatusEnum.successful.value,
+                        cls.status == EmailDispatchStatusEnum.successful.value,
                     )
                 )
                 .scalar()

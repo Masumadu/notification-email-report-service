@@ -2,9 +2,18 @@ from typing import List
 
 from fastapi.logger import logger
 from fastapi_pagination import Params, paginate
+from quantum_notify_auth.constants import (
+    EMAIL_DISPATCH_FEEDBACK,
+    EmailDispatchStatusEnum,
+    EmailFeedbackStatusEnum,
+)
+from quantum_notify_auth.exceptions import AppException
+from quantum_notify_auth.utils import (
+    EmailFeedbackValidator,
+    EmailRecipientFeedbackValidator,
+    remove_none_fields,
+)
 
-from app.constants import EMAIL_DISPATCH_FEEDBACK, EmailStatusEnum, FeedbackStatusEnum
-from app.core.exceptions import AppException
 from app.models import DeliveryReportModel
 from app.producer import KafkaPublisher
 from app.repositories import (
@@ -12,7 +21,6 @@ from app.repositories import (
     DeliveryReportRepository,
     EmailReportRepository,
 )
-from app.utils import FeedbackValidator, RecipientFeedback, remove_none_fields
 
 
 class DeliveryReportController:
@@ -117,7 +125,7 @@ class DeliveryReportController:
                 }
             )
             feedback.append(
-                RecipientFeedback(
+                EmailRecipientFeedbackValidator(
                     email=response.get("recipient"),
                     status=self.response_status(response.get("status")),
                 )
@@ -138,9 +146,9 @@ class DeliveryReportController:
 
     # noinspection PyMethodMayBeStatic
     def response_status(self, status):
-        if status == EmailStatusEnum.successful.value:
-            return FeedbackStatusEnum.sent.value
-        return FeedbackStatusEnum.server_error.value
+        if status == EmailDispatchStatusEnum.successful.value:
+            return EmailFeedbackStatusEnum.sent.value
+        return EmailFeedbackStatusEnum.server_error.value
 
     def email_report(
         self,
@@ -202,14 +210,14 @@ class DeliveryReportController:
         self,
         user_id: str,
         email_id: str,
-        feedback: List[RecipientFeedback],
+        feedback: List[EmailRecipientFeedbackValidator],
         webhook_url: str,
     ):
         from app.tasks import retry_task
 
         if webhook_url:
             message = {
-                "data": FeedbackValidator(
+                "data": EmailFeedbackValidator(
                     user_id=user_id,
                     email_id=email_id,
                     webhook_url=webhook_url,
