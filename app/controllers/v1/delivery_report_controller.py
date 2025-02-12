@@ -1,13 +1,12 @@
 from typing import List
 
-from fastapi.logger import logger
 from fastapi_pagination import Params, paginate
 from quantum_notify_auth.constants import (
     EMAIL_DISPATCH_FEEDBACK,
     EmailDispatchStatusEnum,
     EmailFeedbackStatusEnum,
 )
-from quantum_notify_auth.exceptions import AppException
+from quantum_notify_auth.exceptions import AppException, error_log
 from quantum_notify_auth.utils import (
     EmailFeedbackValidator,
     EmailRecipientFeedbackValidator,
@@ -229,4 +228,4 @@ class DeliveryReportController:
                 KafkaPublisher.publish_to_kafka(EMAIL_DISPATCH_FEEDBACK, message)
             except AppException.BadRequestException:
                 retry_task(data=message)
-                logger.error(f"FeedbackPublishError{email_id, feedback}")
+                error_log(f"FeedbackPublishError{email_id, feedback}")
