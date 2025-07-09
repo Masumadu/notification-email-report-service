@@ -63,3 +63,15 @@ class DeliveryTestData:
             "created_by": "27d616dc-ae3c-4c7f-9e48-f9128b9c8e66",
             "updated_by": "27d616dc-ae3c-4c7f-9e48-f9128b9c8e66",
         }
+
+    @property
+    def callback(self):
+        return {
+            "user_id": "135a13e7-17c6-49b0-8dcd-0f5ab19f922d",
+            "email_id": "563101f4-3f8b-4e6e-93fd-095ae238a6cc",
+            "url": "string",
+            "recipient": "test@gmail.com",
+            "status": 200,
+            "comment": None,
+            "error": None,
+        }
