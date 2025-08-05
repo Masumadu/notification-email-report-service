@@ -84,7 +84,7 @@ class TestDeliveryReportController(BaseTestCase):
         assert not result
 
     @pytest.mark.controller
-    @mock.patch("app.tasks.kafka_recovery_task.celery.send_task")
+    @mock.patch("app.tasks.recovery_task.celery.send_task")
     @mock.patch(
         "app.controllers.v1.delivery_report_controller.KafkaPublisher.publish_to_kafka"
     )
