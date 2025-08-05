@@ -3,6 +3,7 @@ from typing import List
 from fastapi_pagination import Params, paginate
 from quantum_notify_auth.constants import (
     EMAIL_DISPATCH_FEEDBACK,
+    KAFKA_RECOVERY_QUEUE,
     EmailDispatchStatusEnum,
     EmailFeedbackStatusEnum,
 )
@@ -212,7 +213,7 @@ class DeliveryReportController:
         feedback: List[EmailRecipientFeedbackValidator],
         webhook_url: str,
     ):
-        from app.tasks import retry_task
+        from app.tasks import send_to_recovery_queue
 
         if webhook_url:
             message = {
@@ -227,5 +228,5 @@ class DeliveryReportController:
             try:
                 KafkaPublisher.publish_to_kafka(EMAIL_DISPATCH_FEEDBACK, message)
             except AppException.BadRequestException:
-                retry_task(data=message)
+                send_to_recovery_queue(data=message, queue=KAFKA_RECOVERY_QUEUE)
                 error_log(f"FeedbackPublishError{email_id, feedback}")
